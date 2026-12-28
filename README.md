@@ -13,8 +13,7 @@ python3 -m http.server --bind 127.0.0.1 8000      # then open http://127.0.0.1:8
 
 | File | What |
 |---|---|
-| `demo.js` | plays the recorded session in the terminal |
-| `water.js` | the water around the terminal, a WebGL shader; a wave goes out when Moat decides about a request in the recording |
+| `demo.js` | plays the recorded session in the terminal; above it stands what Moat decided last, and a light runs around the frame |
 | `sandbox.js` | the seven scenes that show how the sandbox works |
 | `page.js` | the policy to try out, the layers, the copy buttons |
 

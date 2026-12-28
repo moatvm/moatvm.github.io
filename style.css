@@ -1,4 +1,4 @@
-/* Water at night, masonry in carmine, and yellow for what is open, as on old fortress plans. In all graphics,
+/* Dark green, masonry in carmine, and yellow for what is open, as on old fortress plans. In all graphics,
    green-blue passes, carmine is refused, and yellow waits for an answer or is worth a look. */
 @font-face { font-family: "Funnel Display"; src: url(fonts/funnel-display-latin-wght-normal.woff2) format("woff2"); font-weight: 300 800; font-display: swap }
 @font-face { font-family: "Funnel Sans"; src: url(fonts/funnel-sans-latin-wght-normal.woff2) format("woff2"); font-weight: 300 800; font-display: swap }
@@ -43,28 +43,47 @@ pre code { font-size: inherit; overflow-wrap: normal }
 .skip:focus { left: 12px; top: 12px; background: var(--paper); color: var(--ink); padding: 10px 14px; z-index: 9 }
 
 /* The first screen */
-.hero { position: relative; isolation: isolate; padding: 0 var(--side) 48px; background: radial-gradient(120% 60% at 50% 70%, #0b4347, #04292d 70%) }
-.water { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
+.hero { isolation: isolate; padding: 0 var(--side) 48px }
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; padding-block: 16px }
 .top a { padding-block: 10px; text-decoration: none }
 .top a:hover { text-decoration: underline }
 .logo { display: flex; align-items: center; gap: 10px; margin-right: auto; font: 700 25px/1 var(--display) }
 .logo svg { width: 36px; fill: #5b1c2c; stroke: var(--stop); stroke-width: 2; transition: rotate .9s var(--out) }
 .logo:hover svg { rotate: 72deg }
-.lead { padding-block: clamp(28px, 5vw, 64px) 64px; pointer-events: none }
-.lead > * { pointer-events: auto; width: fit-content }
+.lead { padding-block: clamp(28px, 5vw, 64px) 64px }
+.lead > * { width: fit-content }
 .lead > div { display: flex; flex-wrap: wrap; gap: 20px 56px; align-items: center; margin-top: 28px }
 .lead p { flex: 1 1 420px; font-size: 19px; line-height: 1.5; max-width: 60ch }
 h1 span { display: block; animation: rise 1s var(--out) both }
 h1 span + span { animation-delay: .14s }
 @keyframes rise { from { transform: translateY(.45em); opacity: 0; filter: blur(8px) } }
 .go { display: flex; flex-wrap: wrap; gap: 12px }
-.go a { padding: 13px 26px; font-weight: 650; text-decoration: none; border-radius: 99px; border: 1.5px solid var(--foam); background: rgb(3 25 28 / .8); transition: transform .3s var(--out), background .3s }
+.go a { padding: 13px 26px; font-weight: 650; text-decoration: none; border-radius: 99px; border: 1.5px solid var(--foam); transition: transform .3s var(--out), background .3s }
 .go a:first-child { background: var(--foam); color: var(--ink) }
 .go a:hover { transform: translateY(-2px) }
 
 /* The recorded session */
-.demo { display: grid; grid-template-columns: minmax(0, 1fr) 336px; border-radius: 14px; background: #041d20; box-shadow: 0 0 0 1px #3c8785, 0 30px 80px #02101280 }
+.demo { --now: #3c8785; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 336px; border-radius: 14px; background: #041d20; box-shadow: 0 0 0 1px #2a6765 }
+.demo[data-verdict=pass] { --now: var(--pass) }
+.demo[data-verdict=stop] { --now: var(--stop) }
+.demo[data-verdict=ask] { --now: var(--ask) }
+/* The light that runs once around the frame: a turning gradient, cut out to a ring, and again behind the terminal as a glow. */
+@property --turn { syntax: "<angle>"; inherits: true; initial-value: 0deg }
+.demo::before, .demo::after { content: ""; position: absolute; inset: -2px; border: 3px solid transparent; border-radius: 16px; opacity: 0; pointer-events: none;
+  background: conic-gradient(from var(--turn), transparent 40%, var(--now) 92%, var(--foam) 97%, transparent) border-box;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) }
+.demo::after { inset: -8px; border: 0; border-radius: 24px; filter: blur(22px); mask: none; z-index: -1 }
+.news::before, .news::after { animation: around 2.2s cubic-bezier(.45, 0, .3, 1) }
+@keyframes around { from { --turn: -60deg; opacity: 0 } 15%, 70% { opacity: 1 } to { --turn: 330deg; opacity: 0 } }
+.verdict { grid-column: 1 / -1; max-width: none; display: flex; align-items: center; gap: 6px 16px; min-height: 58px; padding: 10px 20px; border-bottom: 1px solid #17474a; font-size: 15px }
+.verdict b { flex: none; min-width: 104px; padding: 5px 14px; border-radius: 99px; text-align: center; color: var(--ink); background: var(--now); transition: background .3s }
+.demo:not([data-verdict]) .verdict b, .demo[data-verdict=""] .verdict b { background: #a5cbc5 }
+.verdict code { font-size: 15px; font-weight: 600 }
+.verdict span { color: var(--soft) }
+.news .verdict > * { animation: tell .55s var(--out) backwards }
+.news .verdict code { animation-delay: .07s }
+.news .verdict span { animation-delay: .14s }
+@keyframes tell { from { opacity: 0; transform: translateY(14px) } }
 .term { container-type: inline-size; padding: 18px 20px 12px; display: flex; flex-direction: column }
 .screen { flex: 1; font-size: clamp(11px, 100cqw / 55.5, 14px); line-height: 1.5; min-height: 39em }
 .screen div { height: 1.5em; white-space: pre }
@@ -240,14 +259,8 @@ footer { position: relative; overflow: clip; background: #0a4146 }
 footer .band { position: relative; display: grid; gap: 28px; padding-block: 64px }
 footer nav { display: flex; flex-wrap: wrap; gap: 4px 28px }
 footer a { padding-block: 10px }
-.star { position: absolute; right: -60px; top: 50%; width: min(620px, 90vw); translate: 0 -50%; overflow: visible }
-.star use { fill: none }
-.star .l { stroke: #63e6c8; animation: swell 5s ease-in-out infinite }
-.star .w { stroke: #0a4146 }
-.star .l0 { animation-delay: 1.5s } .star .l1 { animation-delay: 1.2s } .star .l2 { animation-delay: .9s } .star .l3 { animation-delay: .6s } .star .l4 { animation-delay: .3s }
-@keyframes swell { 0%, 100% { opacity: .18 } 25% { opacity: .75 } 60% { opacity: .18 } }
-.star .l { opacity: .3 }
-.star .wall { fill: #7a2439; stroke: var(--stop); stroke-width: 5 }
+.star { position: absolute; right: var(--side); top: 50%; width: 220px; translate: 0 -50%; overflow: visible }
+.star .wall { fill: #7a2439; stroke: var(--stop); stroke-width: 6 }
 .star .yard { fill: #0a4146; stroke: var(--stop); stroke-width: 1.5 }
 
 @supports (animation-timeline: view()) {
@@ -290,7 +303,10 @@ footer a { padding-block: 10px }
 @media (max-width: 640px) {
   .top { gap: 0 12px; justify-content: space-between; font-size: 15px }
   .logo { width: 100% }
+  .star { position: static; translate: none; width: 130px; margin: 48px var(--side) -32px }
   .steps, dl, .two, .limits ul { grid-template-columns: minmax(0, 1fr) }
+  .verdict { flex-wrap: wrap; align-content: center; padding: 10px 14px; min-height: 114px }
+  .verdict span { width: 100% }
   .term { padding: 14px 14px 10px }
   .box { padding: 12px 14px }
   .box-npm b, .box-model b, .box-lan b { font-size: 14px }
@@ -311,5 +327,5 @@ footer a { padding-block: 10px }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }
-  *, *::before { animation: none !important; transition: none !important }
+  *, *::before, *::after { animation: none !important; transition: none !important }
 }

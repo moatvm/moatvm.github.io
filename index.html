@@ -9,7 +9,6 @@
 <link rel="canonical" href="https://moatvm.dev/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<script type="module" src="water.js"></script>
 <script type="module" src="demo.js"></script>
 <script type="module" src="sandbox.js"></script>
 <script type="module" src="page.js"></script>
@@ -24,7 +23,6 @@
 <a class="skip" href="#main">Skip to the content</a>
 
 <header class="hero">
-  <canvas class="water" aria-hidden="true"></canvas>
   <nav class="top" aria-label="Main">
     <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24.2 19.6L26.3 20L28 24.7L23 24.6L22 22.7L15.1 24.9L15.4 27L11.4 30.1L10 25.3L11.5 23.8L7.2 17.9L5.3 18.9L1.2 16L5.3 13.1L7.2 14.1L11.5 8.2L10 6.7L11.4 1.9L15.4 5L15.1 7.1L22 9.3L23 7.4L28 7.3L26.3 12L24.2 12.4Z"/></svg>Moat</a>
     <a href="#how">How it works</a>
@@ -41,6 +39,7 @@
     </div>
   </div>
   <section class="demo" aria-label="A recorded session">
+    <p class="verdict" aria-hidden="true"><b>Moat</b><code>moat run shell</code><span>mode ask, presets npm and github-read</span></p>
     <div class="term">
       <pre class="screen" aria-hidden="true">$ moat run shell --policy npm,github-read</pre>
       <div class="controls"><button class="play" type="button">Play</button><input class="bar" type="range" min="0" max="1" step="any" value="0" aria-label="Position in the recording"></div>
@@ -311,7 +310,7 @@ moat run claude</code></pre>
 </main>
 
 <footer>
-  <svg class="star" viewBox="-60 -10 640 620" aria-hidden="true"><defs><path id="star" d="M379 352L410 357L434 425L361 423L348 395L249 427L254 458L196 502L176 433L198 411L137 327L109 341L50 300L109 259L137 273L198 189L176 167L196 98L254 142L249 173L348 205L361 177L434 175L410 243L379 248Z"/></defs><use href="#star" class="l l0" stroke-width="186"/><use href="#star" class="w" stroke-width="184"/><use href="#star" class="l l1" stroke-width="142"/><use href="#star" class="w" stroke-width="140"/><use href="#star" class="l l2" stroke-width="102"/><use href="#star" class="w" stroke-width="100"/><use href="#star" class="l l3" stroke-width="68"/><use href="#star" class="w" stroke-width="66"/><use href="#star" class="l l4" stroke-width="40"/><use href="#star" class="w" stroke-width="38"/><use href="#star" class="l l5" stroke-width="18"/><use href="#star" class="w" stroke-width="16"/><use href="#star" class="wall"/><path class="yard" d="M356 342L380 345L399 400L342 398L331 376L251 402L255 426L210 461L193 406L211 389L162 321L140 333L92 300L140 267L162 279L211 211L193 194L210 139L255 174L251 198L331 224L342 202L399 200L380 255L356 258Z"/></svg>
+  <svg class="star" viewBox="40 90 404 420" aria-hidden="true"><path class="wall" d="M379 352L410 357L434 425L361 423L348 395L249 427L254 458L196 502L176 433L198 411L137 327L109 341L50 300L109 259L137 273L198 189L176 167L196 98L254 142L249 173L348 205L361 177L434 175L410 243L379 248Z"/><path class="yard" d="M356 342L380 345L399 400L342 398L331 376L251 402L255 426L210 461L193 406L211 389L162 321L140 333L92 300L140 267L162 279L211 211L193 194L210 139L255 174L251 198L331 224L342 202L399 200L380 255L356 258Z"/></svg>
   <div class="band">
     <p>Moat is open source under Apache-2.0.</p>
     <nav aria-label="Project">

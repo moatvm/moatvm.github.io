@@ -10,8 +10,18 @@ const end = frames.at(-1)[0];
 const lines = Array.from({ length: rows }, () => document.createElement('div'));
 screen.replaceChildren(...lines);
 
-// What Moat decides in the recording, and when. The water answers to it (water.js).
-const decisions = [[9, 'pass'], [18.5, 'stop'], [23.8, 'ask'], [25.4, 'stop'], [29.8, 'stop'], [53.4, 'pass']];
+// What Moat decides in the recording, and when: shown above the terminal, and a light runs around the frame.
+const verdict = box.querySelector('.verdict');
+const decisions = [
+  [0, '', 'Moat', 'moat run shell', 'mode ask, presets npm and github-read'],
+  [9, 'pass', 'Passes', 'npm install left-pad', 'preset npm, which reads packages'],
+  [18.5, 'stop', 'Refused', 'PUT registry.npmjs.org/shop', 'preset npm allows only reading'],
+  [23.8, 'ask', 'Asks you', 'GET example.com', 'no rule covers it'],
+  [25.4, 'stop', 'Refused', 'GET example.com', 'you said no'],
+  [29.8, 'stop', 'Refused', 'GET 192.168.1.10', 'an address, not a name'],
+  [53.4, 'pass', 'Comes back', '1 commit', 'on the branch moat/36b858'],
+];
+let decided;
 
 let next = 0;      // the first frame that is not on the screen yet
 let time = 0;
@@ -36,6 +46,17 @@ function show(to) {
   while (next < frames.length && frames[next][0] <= time) Object.assign(changed, frames[next++][1]);
   for (const y in changed) draw(y, changed[y]);
   bar.value = time / end;
+  const decision = decisions.findLast(([at]) => at <= time);
+  if (decision !== decided) {
+    decided = decision;
+    const [, kind, ...texts] = decision;
+    box.dataset.verdict = kind;
+    [...verdict.children].forEach((part, i) => { part.textContent = texts[i]; });
+    // The same animation again needs a new start.
+    box.classList.remove('news');
+    void box.offsetWidth;
+    if (kind) box.classList.add('news');
+  }
   const now = steps.findLast((step) => step.dataset.at <= time);
   for (const step of steps) {
     if (step === now) step.setAttribute('aria-current', 'step');
@@ -45,11 +66,7 @@ function show(to) {
 
 function tick(clock) {
   if (!last) return;
-  const before = time;
   show(time + Math.min(Math.max(clock - last, 0) / 1000, 0.25));
-  for (const [at, detail] of decisions) {
-    if (before < at && at <= time) document.dispatchEvent(new CustomEvent('moat:decision', { detail }));
-  }
   last = clock;
   if (time >= end) stop();
   else requestAnimationFrame(tick);
