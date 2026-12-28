@@ -10,19 +10,20 @@ const end = frames.at(-1)[0];
 const lines = Array.from({ length: rows }, () => document.createElement('div'));
 screen.replaceChildren(...lines);
 
-// What stands above the terminal, and from when: what Moat decided last, and at the start of a step nothing yet.
+// What stands above the terminal, and from when: what Moat decided last, and at the start of a step nothing yet. The last
+// part is the method of a new request, which scene.js shows as well.
 const verdict = box.querySelector('.verdict');
 const decisions = [
   [0, '', 'Moat', 'moat run shell', 'mode ask, presets npm and github-read'],
   [6.6, '', 'Moat', 'npm install', 'decides about each request'],
-  [9, 'pass', 'Passes', 'npm install left-pad', 'preset npm, which reads packages'],
+  [9, 'pass', 'Passes', 'npm install left-pad', 'preset npm, which reads packages', 'GET'],
   [10.5, '', 'Moat', 'npm publish', 'decides about each request'],
-  [18.5, 'stop', 'Refused', 'PUT registry.npmjs.org/shop', 'preset npm allows only reading'],
+  [18.5, 'stop', 'Refused', 'PUT registry.npmjs.org/shop', 'preset npm allows only reading', 'PUT'],
   [20.1, '', 'Moat', 'curl https://example.com', 'decides about each request'],
-  [23.8, 'ask', 'Asks you', 'GET example.com', 'no rule covers it'],
+  [23.8, 'ask', 'Asks you', 'GET example.com', 'no rule covers it', 'GET'],
   [25.4, 'stop', 'Refused', 'GET example.com', 'you said no'],
   [27, '', 'Moat', 'curl http://192.168.1.10', 'decides about each request'],
-  [29.8, 'stop', 'Refused', 'GET 192.168.1.10', 'an address, not a name'],
+  [29.8, 'stop', 'Refused', 'GET 192.168.1.10', 'an address, not a name', 'GET'],
   [31.3, '', 'Moat', 'git commit', 'stays in the VM until the session ends'],
   [53.4, 'pass', 'Comes back', '1 commit', 'on the branch moat/36b858'],
   [59.4, '', 'Moat', 'moat log --denied', 'lists what was refused'],
@@ -48,14 +49,14 @@ function decide(playing) {
   const index = playing ? Math.max(found, decided) : found;
   if (index === decided) return;
   decided = index;
-  const [, kind, ...texts] = decisions[index];
+  const [, kind, word, what, why, method] = decisions[index];
   box.dataset.verdict = kind;
-  [...verdict.children].forEach((part, i) => { part.textContent = texts[i]; });
+  [...verdict.children].forEach((part, i) => { part.textContent = [word, what, why][i]; });
   box.classList.remove('news');
   void box.offsetWidth;  // the same animation again needs a new start
   if (kind && playing) {
     box.classList.add('news');
-    document.dispatchEvent(new CustomEvent('moat:decision', { detail: kind }));
+    if (method) document.dispatchEvent(new CustomEvent('moat:decision', { detail: [kind, method] }));
   }
 }
 

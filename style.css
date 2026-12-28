@@ -10,10 +10,10 @@
   --foam: #f4f4f4; --soft: #b9cbd8; --pass: #a7f070; --stop: #ff8a7a; --ask: #ffcd75; --on: #1a1c2c;
   --paper: #73c4ff; --ink: #1a1c2c; --wall: #8f1f38;
   --glass: #12131f; --glass-edge: #f4f4f4; --rule: #333c57; --hover: #29366f; --here: #29366f; --now-idle: #73eff7; --knob: #94b0c2;
-  --machine: #29366f; --wire: #ffcd75; --box: #333c57; --box-edge: #94b0c2; --box-lit: #3b5dc9; --box-edge-lit: #73eff7;
+  --machine: #29366f; --wire: #ffcd75; --box: #333c57; --box-edge: #94b0c2; --box-lit: #2f4aa8; --box-edge-lit: #73eff7;
   --vm: #5d275d; --vm-edge: #b13e53; --vm-lit: #7a2f62; --vm-edge-lit: #ef7d57; --vm-soft: #f1cfd8; --says: #1a1c2c;
-  --net: #1f5a62; --net-edge: #38b764; --net-lit: #257179; --lan: #1a1c2c; --lan-edge: #566c86;
-  --key: #6b4a1c; --key-edge: #ffcd75; --key-lit: #8a5f1f; --key-soft: #ffe7b8;
+  --net: #1f5a62; --net-edge: #38b764; --net-lit: #226a72; --lan: #1a1c2c; --lan-edge: #566c86;
+  --key: #6b4a1c; --key-edge: #ffcd75; --key-lit: #7a531a; --key-soft: #ffe7b8;
   --row: #f4f4f4; --row-soft: #333c57; --row-pass: #38b764; --row-pass-ink: #14603a; --row-stop: #ffd4cc; --row-ask: #ffe6b0; --row-ask-edge: #ef7d57; --row-ask-ink: #6b4300;
   --table: #2f7fc2;
   --code: #0e0f19;
@@ -163,8 +163,10 @@ h1 span + span { animation-delay: .14s }
 .box-npm b, .box-model b, .box-lan b { font: 600 15px/1.4 var(--mono) }
 .says { min-height: 1.4em; margin-top: 2px; font: 500 14px/1.4 var(--mono); font-variant-ligatures: none; color: var(--foam); overflow-wrap: anywhere }
 .box-vm .says { min-height: 2.9em; margin: 0 -6px -2px; padding: 8px 12px; background: var(--says) }
+.box.lit small { color: var(--foam) }
 .says.pass, .checks .pass::before { color: var(--pass) }
 .says.stop, .checks .stop, .checks .stop::before { color: var(--stop) }
+.box.lit .stop, .box.lit .stop::before { color: #ffb3a8 }
 .checks { min-height: 5em; margin-top: 10px; font: 500 14px/1.5 var(--mono); font-variant-ligatures: none }
 .checks li { display: flex; gap: 8px; animation: enter .4s var(--out) }
 .checks li::before { content: "✓"; font-weight: 800 }
@@ -203,7 +205,8 @@ legend { font-weight: 700; padding-bottom: 8px }
 .lab label span { display: block; text-align: center; padding: 10px 18px; min-height: 44px; font-weight: 600; transition: background .25s, color .25s }
 .chips span { font: 600 15px/1.5 var(--mono); --edge: var(--ink) }
 .lab input:checked + span { background: var(--ink); color: #ffcd75 }
-.lab input:focus-visible + span { outline: 3px solid #f4f4f4; outline-offset: -8px }
+.lab input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: -8px }
+.lab input:checked:focus-visible + span { outline-color: var(--foam) }
 .lab form { position: sticky; top: 24px }
 .toml { background: var(--abyss); color: var(--foam); padding: 16px 20px }
 .toml b { font-size: 15px; color: var(--soft) }

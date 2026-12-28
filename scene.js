@@ -18,14 +18,14 @@ let [width, rows, px, big] = [0, 0, 4, 1];
 let land;
 let hills;           // they never move and are drawn once
 let place = {};
-let coarse = 1;      // larger pixels for a device that is too slow for fine ones
 
 const rect = (on, color, x, y, w, h) => { on.fillStyle = COLOR[color]; on.fillRect(Math.round(x), Math.round(y), w, h); };
 const random = (i) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
 // How large a pixel is, in CSS pixels, when a stone of the fort is `unit` wide: whole pixels of the screen
 const grain = (unit) => Math.max(1, Math.round(unit / Math.max(1.4, Math.min(1.75, 2 - unit * 0.15)) * devicePixelRatio)) / devicePixelRatio;
 
-function build() {
+// `coarse` makes the pixels larger, for a device that is too slow for fine ones
+function build(coarse) {
   const [w, h] = [art.clientWidth, art.clientHeight];
   // Beside the text, or on a small screen below it. The same width is in style.css.
   const wide = w > 900;
@@ -59,7 +59,8 @@ function build() {
 }
 
 // --- What moves
-const plan = ['pass', 'stop', 'pass', 'ask', 'pass', 'stop'];
+// What the agent does when the recording has nothing to tell
+const plan = [['pass', 'GET'], ['stop', 'PUT'], ['pass', 'GET'], ['ask', 'GET'], ['pass', 'GET'], ['stop', 'PUT']];
 const asked = [];
 let count = 0;
 let one = null;       // the request that waits for its decision
@@ -71,9 +72,9 @@ let clock = 0;
 
 function next() {
   const told = asked.shift();
-  const kind = told ?? plan[count++ % plan.length];
+  const [kind, name] = told ?? plan[count++ % plan.length];
   // Somebody answers the question with yes, but in the recording with no
-  one = { kind, goes: kind === 'pass' || (kind === 'ask' && !told), at: null, state: 'turn', since: clock, name: kind === 'stop' ? 'PUT' : 'GET' };
+  one = { kind, name, goes: kind === 'pass' || (kind === 'ask' && !told), at: null, state: 'turn', since: clock };
 }
 const toward = (value, aim, by) => value + Math.sign(aim - value) * Math.min(Math.abs(aim - value), by);
 const spin = () => { const t = Math.min(turned / TURN, 1); return t * t * (3 - 2 * t) * 2 * Math.PI; };
@@ -221,35 +222,6 @@ function draw() {
   words(text, x, y, color);
 }
 
-// --- The clock
-let held = still;    // the button stops everything that moves here
-let frame = 0;
-let last = 0;
-let seen = true;
-let busy = 0;        // how long a picture takes, in milliseconds
-function loop(now) {
-  frame = 0;
-  if (!seen || held) return;
-  frame = requestAnimationFrame(loop);
-  // Drawing takes at most a bit more than half of the time
-  if (now - last < busy * 1.7 - 4) return;
-  if (busy > 20 && coarse < 2) {
-    coarse *= 1.4;
-    busy = 10;
-    build();
-  }
-  step(Math.max(0, Math.min((now - last) / 1000, 0.08)));
-  last = now;
-  const began = performance.now();
-  draw();
-  busy += (performance.now() - began - busy) * 0.1;
-}
-function go() {
-  if (!land || !seen || held || frame) return;
-  last = performance.now();
-  frame = requestAnimationFrame(loop);
-}
-
 // --- The layers around the agent, further down
 const tower = document.querySelector('.tower');
 const view = document.createElement('canvas');
@@ -257,15 +229,11 @@ const v = view.getContext('2d');
 let layered;
 let shape = {};
 let layer = [...document.querySelectorAll('.names button')].findIndex((node) => node.getAttribute('aria-pressed') === 'true');
-let near = false;
-let shown = 0;
 let time = 0;
-let before = 0;
-function fit() {
-  const w = Math.min(568, tower.clientWidth);
-  const unit = w / 134;
-  const size = grain(unit);
-  [view.width, view.height] = [Math.floor(w / size), Math.ceil(unit * 114 / size)];
+function fit(coarse) {
+  const unit = Math.min(568, tower.clientWidth) / 134;
+  const size = grain(unit * coarse);
+  [view.width, view.height] = [Math.floor(unit * 134 / size), Math.ceil(unit * 114 / size)];
   [view.style.width, view.style.height] = [`${view.width * size}px`, `${view.height * size}px`];
   layered = world(view.width, view.height);
   shape = { x: view.width / 2, y: unit * 47 / size, zoom: unit / size };
@@ -276,22 +244,58 @@ function show() {
   v.clearRect(0, 0, view.width, view.height);
   v.drawImage(layered.show(), 0, 0);
 }
-function turnLayers(now) {
-  shown = 0;
-  if (!near || held) return;
-  shown = requestAnimationFrame(turnLayers);
-  if (now - before < busy * 1.7 - 4) return;
-  time += Math.max(0, Math.min((now - before) / 1000, 0.08));
-  before = now;
-  show();
-}
-function goLayers() {
-  if (!layered || !near || held || shown) return;
-  before = performance.now();
-  shown = requestAnimationFrame(turnLayers);
-}
 
-// --- The button that stops what moves
+// --- The clock
+let held = still;    // the button stops everything that moves here
+// Plays pictures in a place of the page while it is seen. `picture` gets the seconds since the last one.
+function play(node, size, picture) {
+  let [ready, seen, frame, last] = [false, false, 0, 0];
+  let busy = 0;      // how long a picture takes, in milliseconds
+  let coarse = 1;
+  function loop(now) {
+    frame = 0;
+    if (!seen || held) return;
+    frame = requestAnimationFrame(loop);
+    // Drawing takes at most a bit more than half of the time
+    if (now - last < busy * 1.7 - 4) return;
+    if (busy > 20 && coarse < 1.5) {
+      coarse *= 1.4;
+      busy = 10;
+      size(coarse);
+    }
+    const passed = Math.max(0, Math.min((now - last) / 1000, 0.08));
+    last = now;
+    const began = performance.now();
+    picture(passed);
+    busy += (performance.now() - began - busy) * 0.1;
+  }
+  function go() {
+    if (!ready || !seen || held || frame) return;
+    last = performance.now();
+    frame = requestAnimationFrame(loop);
+  }
+  new ResizeObserver(() => {
+    if (!node.clientWidth) return;
+    ready = true;
+    size(coarse);
+    picture(0);
+    go();
+  }).observe(node);
+  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; go(); }).observe(node);
+  return { go, redraw() { if (ready) picture(0); } };
+}
+if (still) {
+  // One picture that says it: the bridge is down, and what is allowed goes over it
+  next();
+  Object.assign(one, { state: 'through', at: [(BANK + HINGE) / 2 + 1, 0, DECK] });
+  lift = 0;
+}
+art.append(canvas);
+tower.append(view);
+const scene = play(art, build, (passed) => { if (passed) step(passed); draw(); });
+const layers = play(tower, fit, (passed) => { time += passed; show(); });
+
+// The button that stops what moves
 if (!still) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -300,39 +304,14 @@ if (!still) {
   button.addEventListener('click', () => {
     held = !held;
     name();
-    go();
-    goLayers();
+    scene.go();
+    layers.go();
   });
   name();
   art.after(button);
 }
 
-art.append(canvas);
-tower.append(view);
-document.addEventListener('moat:layer', ({ detail }) => { layer = detail; if (held && layered) show(); });
-// What the recording shows comes next. The no to a question belongs to the question.
-let heard = '';
-document.addEventListener('moat:decision', ({ detail }) => {
-  if (asked.length < 2 && !(heard === 'ask' && detail === 'stop')) asked.push(detail);
-  heard = detail;
-});
-const resized = new ResizeObserver(() => {
-  if (!art.clientWidth || !tower.clientWidth) return;
-  fit();
-  show();
-  build();
-  if (still) {
-    // One picture that says it: the bridge is down, and what is allowed goes over it
-    next();
-    Object.assign(one, { kind: 'pass', state: 'through', at: [(BANK + HINGE) / 2 + 1, 0, DECK] });
-    lift = 0;
-  }
-  draw();
-  go();
-  goLayers();
-});
-resized.observe(art);
-resized.observe(tower);
-new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; go(); }).observe(art);
-new IntersectionObserver(([entry]) => { near = entry.isIntersecting; goLayers(); }).observe(tower);
-document.fonts.load('8px "Press Start 2P"').then(() => { written.clear(); if (land) draw(); });
+document.addEventListener('moat:layer', ({ detail }) => { layer = detail; if (held) layers.redraw(); });
+// What the recording shows comes next
+document.addEventListener('moat:decision', ({ detail }) => { if (asked.length < 2) asked.push(detail); });
+document.fonts.load('8px "Press Start 2P"').then(() => { written.clear(); scene.redraw(); });
