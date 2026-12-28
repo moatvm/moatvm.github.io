@@ -165,6 +165,7 @@ legend { font-weight: 700; padding-bottom: 8px }
 .chips span { font: 600 15px/1.5 var(--mono); border: 1.5px solid #5d8a85; border-radius: 99px }
 .lab input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink) }
 .lab input:focus-visible + span { outline: 3px solid var(--wall); outline-offset: 2px }
+.modes input:focus-visible + span { outline-color: var(--ask); outline-offset: -7px; border-radius: 99px }
 .lab form { position: sticky; top: 24px }
 .toml { background: var(--deep); color: var(--foam); border-radius: 14px; padding: 16px 20px }
 .toml b { font-size: 15px; color: var(--soft) }

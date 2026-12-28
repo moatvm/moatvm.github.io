@@ -19,7 +19,12 @@ class Stopped extends Error {}
 function scene(id) {
   const check = () => { if (id !== run) throw new Stopped(); };
   const wait = async (ms) => {
-    if (!still) await new Promise((done) => setTimeout(done, ms));
+    for (let left = still ? 0 : ms; left > 0;) {
+      const start = performance.now();
+      await new Promise((done) => setTimeout(done, Math.min(left, 50)));
+      check();
+      if (playing) left -= performance.now() - start;
+    }
     check();
   };
   // Packets stop at the free place in a box, so that they do not cover what is written there.
@@ -80,7 +85,7 @@ function scene(id) {
     },
     write(kind, what, why) {
       const line = document.createElement('li');
-      for (const [text, style] of [[kind, /deny|denied/.test(kind + why) ? 'stop' : 'pass'], [what, ''], [why, 'why']]) {
+      for (const [text, style] of [[kind, kind === 'deny' || why === 'denied' ? 'stop' : 'pass'], [what, ''], [why, 'why']]) {
         const part = document.createElement('span');
         part.textContent = text;
         part.className = style;
@@ -228,7 +233,7 @@ async function play(index) {
     await scenes[index](tools);
     if (still) return;
     await tools.wait(2200);
-    while (!playing || !seen) await tools.wait(300);
+    while (!seen) await tools.wait(300);
   } catch (error) {
     if (error instanceof Stopped) return;
     throw error;
@@ -257,11 +262,19 @@ function wire() {
 
 new ResizeObserver(wire).observe(stage);
 document.fonts?.ready.then(wire);
-buttons.forEach((button, index) => button.addEventListener('click', () => play(index)));
-toggle.addEventListener('click', () => {
-  playing = !playing;
-  toggle.textContent = playing ? 'Pause' : 'Play';
-});
+function hold(on) {
+  playing = !on;
+  toggle.textContent = on ? 'Play' : 'Pause';
+  for (const moving of stage.getAnimations({ subtree: true })) {
+    if (on && moving.playState === 'running') moving.pause();
+    else if (!on && moving.playState === 'paused') moving.play();
+  }
+}
+buttons.forEach((button, index) => button.addEventListener('click', () => {
+  if (!still) hold(false);
+  play(index);
+}));
+toggle.addEventListener('click', () => hold(playing));
 root.classList.add('ready');
 toggle.hidden = still;
 new IntersectionObserver(([entry]) => {

@@ -147,6 +147,9 @@ if (gl) {
     return false;
   }
 
+  // While the tab is hidden there are no frames: that time says nothing about the computer.
+  document.addEventListener('visibilitychange', () => { frames = 0; });
+
   function loop() {
     running = seen && !document.hidden && !still && !stands;
     if (!running) {

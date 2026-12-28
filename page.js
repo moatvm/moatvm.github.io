@@ -47,6 +47,7 @@ const rows = requests.map((request) => {
   return { request, row, verdict, why };
 });
 
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let shown = [];
 function update() {
   const policy = {
@@ -69,7 +70,7 @@ function update() {
       const first = !row.dataset.action;
       row.dataset.action = action;
       verdict.textContent = words[action];
-      if (!first) row.getAnimations().length || row.animate([{ transform: 'translateX(-10px)' }, { transform: 'none' }], { duration: 350, easing: 'ease-out' });
+      if (!first && !calm) row.animate([{ transform: 'translateX(-10px)' }, { transform: 'none' }], { duration: 350, easing: 'ease-out' });
     }
     why.textContent = reason;
   }
@@ -97,10 +98,10 @@ picks.forEach((button, index) => button.addEventListener('click', () => {
 pick(0);
 new IntersectionObserver(([entry]) => {
   layers.classList.toggle('open', entry.isIntersecting);
-  if (timer === -1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (timer === -1 || calm) return;
   clearInterval(timer);
   if (entry.isIntersecting) timer = setInterval(() => pick((turn + 1) % picks.length), 2600);
-}, { threshold: 0.35 }).observe(layers);
+}, { threshold: 0.35 }).observe(layers.querySelector('.tower'));
 
 // --- Copy buttons.
 for (const pre of document.querySelectorAll('.install pre')) {
