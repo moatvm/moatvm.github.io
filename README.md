@@ -1,11 +1,11 @@
 # The website of Moat
 
-The page at <https://moatvm.github.io>, about [Moat](https://github.com/moatvm/moat): coding agents in a microVM with
+The page at <https://moatvm.dev>, about [Moat](https://github.com/moatvm/moat): coding agents in a microVM with
 egress you control.
 
 It is HTML and CSS written by hand, with one small script that plays the terminal. There is no build step: GitHub Pages
-serves `main` as it is. The page loads nothing from other hosts, the fonts included, and its Content-Security-Policy says
-so.
+serves `main` as it is, and `CNAME` names the domain. The page loads nothing from other hosts, the fonts included, and
+its Content-Security-Policy says so.
 
 ```bash
 python3 -m http.server --bind 127.0.0.1 8000      # then open http://127.0.0.1:8000
