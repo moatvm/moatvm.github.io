@@ -121,8 +121,8 @@ const scenes = [
     const clone = packet('clone', box.repo);
     await move(clone, box.vm);
     clone.remove();
-    say('vm', '/work on branch moat/36b858', 'pass');
-    write('start', 'session 36b858', 'mode deny');
+    say('vm', '/work on branch moat/e797d4', 'pass');
+    write('start', 'session e797d4', 'mode deny');
   },
   async ({ packet, move, refuse, say, write, wait }) => {
     lit('vm', 'dns');
@@ -206,8 +206,8 @@ const scenes = [
     place(commits);
     await wait(1300);
     commits.remove();
-    say('repo', 'moat/36b858, for you to review', 'pass');
-    write('ended', 'exit code 0', 'moat/36b858');
+    say('repo', 'moat/e797d4, for you to review', 'pass');
+    write('ended', 'exit code 0', 'moat/e797d4');
     await wait(500);
     say('vm', 'gone, with everything in it');
     box.vm.classList.add('off');

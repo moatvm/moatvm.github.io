@@ -25,8 +25,8 @@ const decisions = [
   [27, '', 'Moat', 'curl http://192.168.1.10', 'decides about each request'],
   [29.8, 'stop', 'Refused', 'GET 192.168.1.10', 'an address, not a name', 'GET'],
   [31.3, '', 'Moat', 'git commit', 'stays in the VM until the session ends'],
-  [53.4, 'pass', 'Comes back', '1 commit', 'on the branch moat/36b858'],
-  [59.4, '', 'Moat', 'moat log --denied', 'lists what was refused'],
+  [53, 'pass', 'Comes back', '1 commit', 'on the branch moat/e797d4'],
+  [59.2, '', 'Moat', 'moat log --denied', 'lists what was refused'],
 ];
 let decided = -1;
 
