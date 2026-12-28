@@ -13,6 +13,8 @@ python3 -m http.server --bind 127.0.0.1 8000      # then open http://127.0.0.1:8
 
 | File | What |
 |---|---|
+| `index.html`, `style.css` | the page and its looks |
+| `imprint.html`, `privacy.html` | who is responsible, and what happens to the data of visitors; menu and footer are the same as in `index.html`, so change all three together |
 | `demo.js` | plays the recorded session in the terminal; above it stands what Moat decided last, and a light runs around the frame |
 | `sandbox.js` | the seven scenes that show how the sandbox works |
 | `page.js` | the policy to try out, the layers, the copy buttons |
@@ -43,6 +45,9 @@ node cast.js ../demo/session.cast > ../demo/session.json
 
 Every claim comes from the [documentation of Moat](https://github.com/moatvm/moat/tree/main/docs). The page describes the
 latest release, not `main`. Whoever changes a preset, a limit or the installation there checks this page as well.
+
+`privacy.html` says that the site sets no cookies, counts no visitors and loads nothing from other hosts. Whoever changes
+that, the hosting or the mailbox changes the text and its date first.
 
 ## License
 

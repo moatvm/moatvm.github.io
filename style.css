@@ -267,6 +267,14 @@ pre i { color: var(--soft); font-style: normal }
 .install h3 { margin-top: 44px; font: 400 16px/1.5 var(--display) }
 .install h3 + p { margin-top: 8px }
 
+/* The imprint and the privacy page */
+.head { padding: 0 var(--side) }
+.text { padding-block: clamp(32px, 5vw, 64px) clamp(72px, 10vw, 150px) }
+.text h1 { font-size: clamp(24px, 4.05vw, 48px); margin-bottom: 28px }
+.text h2 { font-size: clamp(15px, 1.7vw, 20px); margin-top: 44px }
+.text p, address { margin-top: 14px; font-size: 18px; font-style: normal }
+.text p { max-width: 72ch }
+
 footer { position: relative; overflow: clip; background: #257179 }
 footer .band { position: relative; display: grid; gap: 28px; padding-block: 64px }
 footer nav { display: flex; flex-wrap: wrap; gap: 4px 28px }
