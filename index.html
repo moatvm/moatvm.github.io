@@ -226,7 +226,7 @@ npm = "50 MB"</code></pre>
 <section class="band holds">
   <h2>What stands between the agent and your machine</h2>
   <dl>
-    <div><dt>No route out</dt><dd>The VM reaches the proxy and a DNS resolver, nothing else. The proxy refuses private, link-local and Tailscale addresses.</dd></div>
+    <div><dt>No route out</dt><dd>The VM reaches the proxy and a DNS resolver, nothing else. The proxy refuses private and link-local addresses.</dd></div>
     <div><dt>DNS that stays at home</dt><dd>The resolver answers only names the policy allows and never forwards a query.</dd></div>
     <div><dt>No API keys in the VM</dt><dd>The agent sees placeholders. The proxy puts in the real key, only for the host it belongs to.</dd></div>
     <div><dt>Nothing from the agent runs on the host</dt><dd>Its commits pass a quarantine and Git’s own checks. No hooks, no filters, no checkout.</dd></div>
