@@ -264,7 +264,7 @@ npm = "50 MB"</code></pre>
 <section class="band install" id="install">
   <h2>Install Moat</h2>
   <p>Download the latest release and check its signature. On a Mac, use <code>curl</code> as shown: macOS refuses the program when a browser has downloaded it.</p>
-<pre tabindex="0"><code>system=linux-x86_64          <i># on a Mac: macos-aarch64</i>
+<pre tabindex="0"><code>case $(uname) in Darwin) system=macos-aarch64 ;; *) system=linux-x86_64 ;; esac
 repo=https://github.com/moatvm/moat
 version=$(curl -fsSLo /dev/null -w '%{url_effective}' $repo/releases/latest | sed 's/.*v//')
 
@@ -276,7 +276,7 @@ curl -fLO https://raw.githubusercontent.com/moatvm/moat/main/deploy/release/allo
 ssh-keygen -Y verify -f allowed_signers -I releases@moatvm.dev -n moat-release \
   -s SHA256SUMS.sig &lt; SHA256SUMS &amp;&amp;
   grep "moat-$version-$system" SHA256SUMS | shasum -a 256 -c</code></pre>
-  <p>Go on only if that says <code>Good "moat-release" signature</code> and <code>OK</code>. Then unpack it:</p>
+  <p>Go on only if that says <code>Good "moat-release" signature</code>, <code>OK</code> and this key: <code>SHA256:dfjwvdMAmoMqJfqJulsFMwWRgE9LhOi7z2NkHEHK8pw</code>. Keep <code>allowed_signers</code> for the next update. Somebody who takes over the project’s GitHub account could replace the file there, but not yours. Then unpack the release:</p>
 <pre tabindex="0"><code>tar -xzf moat-$version-$system.tar.gz &amp;&amp; cd moat-$version-$system</code></pre>
   <div class="two">
     <div>

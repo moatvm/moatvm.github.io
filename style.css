@@ -84,8 +84,8 @@ pre i { color: #9cc9c3; font-style: normal }
   display: grid; grid-template-columns: minmax(0, 1fr) 330px; border-radius: 14px; background: var(--deep); position: relative;
   box-shadow: var(--r) 10px var(--water), var(--r) 11.5px var(--ripple), var(--r) 24px var(--water), var(--r) 25.5px var(--n), var(--r) 42px var(--water), var(--r) 43.5px var(--f);
 }
-.term { padding: 18px 20px 12px; display: flex; flex-direction: column }
-.screen { background: none; padding: 0; flex: 1; font-size: clamp(11px, 1.04vw, 13.4px); line-height: 1.5; min-height: 39em }
+.term { container-type: inline-size; padding: 18px 20px 12px; display: flex; flex-direction: column }
+.screen { background: none; padding: 0; flex: 1; font-size: clamp(11px, 100cqw / 55.5, 14px); line-height: 1.5; min-height: 39em }
 .screen div { height: 1.5em; white-space: pre }
 .controls { display: flex; align-items: center; gap: 16px; padding-top: 10px }
 .controls button { font: 600 15px/1 "Funnel Sans", system-ui, sans-serif; color: inherit; background: none; border: 1px solid #4a8084; border-radius: 6px; min-width: 104px; min-height: 40px; cursor: pointer }
@@ -146,11 +146,13 @@ footer.band { padding-block: 24px 36px }
 footer a { padding-block: 8px }
 footer span { margin-right: auto; padding-block: 8px }
 
-@media (max-width: 960px) {
-  .lead, .how, .demo { grid-template-columns: minmax(0, 1fr) }
-  .screen { font-size: clamp(11px, 1.55vw, 14px) }
-  .fort { margin-top: 13vw }
+@media (max-width: 1160px) {
+  .demo { grid-template-columns: minmax(0, 1fr) }
   .steps { border-radius: 0 0 14px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 960px) {
+  .lead, .how { grid-template-columns: minmax(0, 1fr) }
+  .fort { margin-top: 13vw }
   dl { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .policy .head { grid-template-columns: minmax(0, 1fr) }
 }
