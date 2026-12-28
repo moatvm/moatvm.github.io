@@ -10,18 +10,24 @@ const end = frames.at(-1)[0];
 const lines = Array.from({ length: rows }, () => document.createElement('div'));
 screen.replaceChildren(...lines);
 
-// What Moat decides in the recording, and when: shown above the terminal, and a light runs around the frame.
+// What stands above the terminal, and from when: what Moat decided last, and at the start of a step nothing yet.
 const verdict = box.querySelector('.verdict');
 const decisions = [
   [0, '', 'Moat', 'moat run shell', 'mode ask, presets npm and github-read'],
+  [6.6, '', 'Moat', 'npm install', 'decides about each request'],
   [9, 'pass', 'Passes', 'npm install left-pad', 'preset npm, which reads packages'],
+  [10.5, '', 'Moat', 'npm publish', 'decides about each request'],
   [18.5, 'stop', 'Refused', 'PUT registry.npmjs.org/shop', 'preset npm allows only reading'],
+  [20.1, '', 'Moat', 'curl https://example.com', 'decides about each request'],
   [23.8, 'ask', 'Asks you', 'GET example.com', 'no rule covers it'],
   [25.4, 'stop', 'Refused', 'GET example.com', 'you said no'],
+  [27, '', 'Moat', 'curl http://192.168.1.10', 'decides about each request'],
   [29.8, 'stop', 'Refused', 'GET 192.168.1.10', 'an address, not a name'],
+  [31.3, '', 'Moat', 'git commit', 'stays in the VM until the session ends'],
   [53.4, 'pass', 'Comes back', '1 commit', 'on the branch moat/36b858'],
+  [59.4, '', 'Moat', 'moat log --denied', 'lists what was refused'],
 ];
-let decided;
+let decided = -1;
 
 let next = 0;      // the first frame that is not on the screen yet
 let time = 0;
@@ -36,7 +42,21 @@ function draw(y, parts) {
   }));
 }
 
-function show(to) {
+function decide(playing) {
+  // While it plays, a decision stays for some seconds longer, and only then a light runs around the frame.
+  const found = decisions.findLastIndex(([at, kind]) => at + (playing && !kind ? 4 : 0) <= time);
+  const index = playing ? Math.max(found, decided) : found;
+  if (index === decided) return;
+  decided = index;
+  const [, kind, ...texts] = decisions[index];
+  box.dataset.verdict = kind;
+  [...verdict.children].forEach((part, i) => { part.textContent = texts[i]; });
+  box.classList.remove('news');
+  void box.offsetWidth;  // the same animation again needs a new start
+  if (kind && playing) box.classList.add('news');
+}
+
+function show(to, playing = false) {
   if (to < time) {
     next = 0;
     lines.forEach((line) => line.replaceChildren());
@@ -46,17 +66,7 @@ function show(to) {
   while (next < frames.length && frames[next][0] <= time) Object.assign(changed, frames[next++][1]);
   for (const y in changed) draw(y, changed[y]);
   bar.value = time / end;
-  const decision = decisions.findLast(([at]) => at <= time);
-  if (decision !== decided) {
-    decided = decision;
-    const [, kind, ...texts] = decision;
-    box.dataset.verdict = kind;
-    [...verdict.children].forEach((part, i) => { part.textContent = texts[i]; });
-    // The same animation again needs a new start.
-    box.classList.remove('news');
-    void box.offsetWidth;
-    if (kind) box.classList.add('news');
-  }
+  decide(playing);
   const now = steps.findLast((step) => step.dataset.at <= time);
   for (const step of steps) {
     if (step === now) step.setAttribute('aria-current', 'step');
@@ -66,7 +76,7 @@ function show(to) {
 
 function tick(clock) {
   if (!last) return;
-  show(time + Math.min(Math.max(clock - last, 0) / 1000, 0.25));
+  show(time + Math.min(Math.max(clock - last, 0) / 1000, 0.25), true);
   last = clock;
   if (time >= end) stop();
   else requestAnimationFrame(tick);
