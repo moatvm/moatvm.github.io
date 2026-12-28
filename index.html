@@ -250,10 +250,13 @@ $</code></pre>
   <h2>Made for the terminal you already use</h2>
   <dl>
     <div><dt><code>moat run codex</code></dt><dd><b>Any agent.</b> Claude Code, Codex, a shell or a program of yours, on Moat’s image or one you build from it.</dd></div>
+    <div><dt><code>moat run -d --name login claude</code></dt><dd><b>Start it and do something else.</b> The session begins in the background. Its name works with <code>attach</code>, <code>log</code> and <code>stop</code>, and is part of the branch.</dd></div>
     <div><dt><code>moat attach</code></dt><dd><b>Leave and come back.</b> Ctrl-Q and then <code>d</code>, or close the window: the agent goes on.</dd></div>
     <div><dt><code>moat log --denied</code></dt><dd><b>See what it tried.</b> A request is written down before it leaves. If that fails, it is refused.</dd></div>
-    <div><dt><code>moat run claude --subscription</code></dt><dd><b>Without an API key.</b> Sign in with your Claude or ChatGPT subscription, inside the VM.</dd></div>
+    <div><dt><code>moat run claude --subscription</code></dt><dd><b>Without an API key.</b> Sign in with your Claude or ChatGPT subscription, inside the VM. If you like, Moat keeps that for the repository, on an encrypted disk that only VMs read.</dd></div>
     <div><dt><code>moat run claude --setup dev.sh</code></dt><dd><b>A prepared VM.</b> Your script, or one in <code>moat.toml</code>, installs what the project needs before the agent starts.</dd></div>
+    <div><dt><code>moat run --out dist/ -- make dist</code></dt><dd><b>Files that are not in Git.</b> What was built and test reports come back if you name them. They are never executable.</dd></div>
+    <div><dt><code>moat run --rev moat/4be1c0 -- make</code></dt><dd><b>A clean build.</b> Any commit can be the start: build a branch that you have reviewed in a new VM, without the agent.</dd></div>
     <div><dt><code>moat web</code></dt><dd><b>Sessions in the browser.</b> Terminals, questions and logs on the same machine. Optional, and a program of its own.</dd></div>
   </dl>
 </section>
@@ -264,9 +267,9 @@ $</code></pre>
   <ul>
     <li><strong>An allowed destination is still a channel.</strong> Rules and upload limits make it narrow. They do not close it.</li>
     <li><strong>The model provider sees what the agent sends.</strong> That is what the connection is for.</li>
-    <li><strong>The branch needs your review.</strong> Read it before you merge, build or run it.</li>
+    <li><strong>The branch needs your review.</strong> Read it before you merge, build or run it. If HTML comes back, its scripts run as soon as you open it in a browser.</li>
     <li><strong>The agent gets the history.</strong> A password that was committed and removed again is in the clone.</li>
-    <li><strong>A subscription weakens one protection.</strong> If you sign in with a Claude or ChatGPT subscription instead of an API key, the agent could send data to another account at the same provider.</li>
+    <li><strong>A subscription weakens one protection.</strong> If you sign in with a Claude or ChatGPT subscription instead of an API key, the agent could send data to another account at the same provider. A sign-in that is kept is there for a hostile session of the repository as well.</li>
     <li><strong>macOS is weaker in some points.</strong> The VM runs as your user, for example, and not as a user of its own.</li>
   </ul>
   <p>The <a href="https://github.com/moatvm/moat/blob/main/docs/threat-model.md">threat model</a> has every attack Moat is built against, and all of the limits.</p>
@@ -287,7 +290,7 @@ curl -fLO https://raw.githubusercontent.com/moatvm/moat/main/deploy/release/allo
 ssh-keygen -Y verify -f allowed_signers -I releases@moatvm.dev -n moat-release \
   -s SHA256SUMS.sig &lt; SHA256SUMS &amp;&amp;
   grep "moat-$version-$system" SHA256SUMS | shasum -a 256 -c</code></pre>
-  <p>Go on only if that says <code>Good "moat-release" signature</code>, <code>OK</code> and this key: <code>SHA256:dfjwvdMAmoMqJfqJulsFMwWRgE9LhOi7z2NkHEHK8pw</code>. Keep <code>allowed_signers</code> for the next update. Somebody who takes over the project’s GitHub account could replace the file there, but not yours. Then unpack the release:</p>
+  <p>Go on only if that says <code>Good "moat-release" signature</code>, <code>OK</code> and this key: <code>SHA256:dfjwvdMAmoMqJfqJulsFMwWRgE9LhOi7z2NkHEHK8pw</code>. Keep <code>allowed_signers</code> for the next update. Somebody who takes over the project’s GitHub account could replace the file there, but not yours. That GitHub Actions has built the files from the commit of the release is <a href="https://github.com/moatvm/moat/blob/main/docs/release.md#what-proves-what">a check of its own</a>. Then unpack the release:</p>
 <pre tabindex="0"><code>tar -xzf moat-$version-$system.tar.gz &amp;&amp; cd moat-$version-$system</code></pre>
   <div class="two">
     <div>
@@ -303,7 +306,7 @@ sudo usermod -aG moat "$USER"</code></pre>
     </div>
   </div>
   <h3>The first session</h3>
-  <p>It downloads Moat’s base image and installs the agent in the VM. With a subscription, leave out the key and add <code>--subscription</code>: you then sign in inside the VM.</p>
+  <p>It downloads Moat’s base image and installs the agent in the VM. With a subscription, leave out the key and add <code>--subscription</code>: you then sign in inside the VM, and Moat asks whether to keep that for the next session.</p>
 <pre tabindex="0"><code>export ANTHROPIC_API_KEY=…
 cd ~/app
 moat run claude</code></pre>
