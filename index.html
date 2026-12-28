@@ -9,27 +9,32 @@
 <link rel="canonical" href="https://moatvm.dev/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="water.js"></script>
 <script type="module" src="demo.js"></script>
+<script type="module" src="sandbox.js"></script>
+<script type="module" src="page.js"></script>
 <meta property="og:title" content="Moat: coding agents in a microVM">
 <meta property="og:description" content="Run Claude Code, Codex or your own agent with egress you control.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://moatvm.dev/">
-<meta property="og:image" content="https://moatvm.dev/og.png">
+<meta property="og:image" content="https://moatvm.dev/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 
 <header class="hero">
+  <canvas class="water" aria-hidden="true"></canvas>
   <nav class="top" aria-label="Main">
     <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24.2 19.6L26.3 20L28 24.7L23 24.6L22 22.7L15.1 24.9L15.4 27L11.4 30.1L10 25.3L11.5 23.8L7.2 17.9L5.3 18.9L1.2 16L5.3 13.1L7.2 14.1L11.5 8.2L10 6.7L11.4 1.9L15.4 5L15.1 7.1L22 9.3L23 7.4L28 7.3L26.3 12L24.2 12.4Z"/></svg>Moat</a>
+    <a href="#how">How it works</a>
     <a href="#policy">Policy</a>
     <a href="#limits">Limits</a>
     <a href="#install">Install</a>
     <a href="https://github.com/moatvm/moat">GitHub</a>
   </nav>
   <div class="lead">
-    <h1>Let coding agents run. Decide what gets out.</h1>
+    <h1><span>Let coding agents run.</span> <span>Decide what gets out.</span></h1>
     <div>
       <p>Moat runs Claude Code, Codex or your own agent in a microVM on your machine. Every connection ends at a proxy that lets through what your policy permits. The work comes back as a Git branch.</p>
       <div class="go"><a href="#install">Install</a><a href="https://github.com/moatvm/moat">View on GitHub</a></div>
@@ -44,7 +49,7 @@
       <li><button type="button" data-at="1.1"><b>moat run shell</b><span>A VM with a clone of the repository.</span></button></li>
       <li><button type="button" data-at="6.6"><b>npm install</b><span><span class="pass">Passes.</span> The preset <code>npm</code> reads packages.</span></button></li>
       <li><button type="button" data-at="10.5"><b>npm publish</b><span><span class="stop">Refused.</span> The same registry, but this writes.</span></button></li>
-      <li><button type="button" data-at="20.1"><b>curl https://example.com</b><span><span class="pass">Moat asks.</span> No rule covers this. The answer is no.</span></button></li>
+      <li><button type="button" data-at="20.1"><b>curl https://example.com</b><span><span class="ask">Moat asks.</span> No rule covers this. The answer is no.</span></button></li>
       <li><button type="button" data-at="27"><b>curl http://192.168.1.10</b><span><span class="stop">Refused.</span> Policies allow names, never addresses.</span></button></li>
       <li><button type="button" data-at="31.3"><b>git commit</b><span>The commit comes back as a branch.</span></button></li>
       <li><button type="button" data-at="59.4"><b>moat log --denied</b><span>Everything that was refused.</span></button></li>
@@ -145,69 +150,69 @@ $</code></pre>
 </header>
 
 <main id="main">
-<section class="band how">
-  <div>
-    <h2>The VM has one way out, and it is guarded</h2>
-    <p>The agent’s machine has no route to the internet or to your network. It reaches a proxy and a DNS resolver on your machine, nothing else.</p>
-    <p>The proxy opens the encrypted connection, looks at host, method and path, and makes its own verified connection if the policy allows the request.</p>
-    <p>For Linux on x86_64, with Firecracker, and for macOS 26 on Apple silicon, with Apple’s Virtualization framework.</p>
+<section class="band sandbox" id="how">
+  <div class="intro">
+    <h2>One way out, and it is guarded</h2>
+    <p>The VM is connected to two things: a proxy and a DNS resolver, both on your machine. Watch what happens to everything the agent tries.</p>
   </div>
-    <svg class="fort" viewBox="20 50 830 570" role="img" aria-label="Plan of a fortress in water. The agent is in the fortress, the microVM. One bridge leads to an outwork, the proxy, and from there a second one to the internet. Your own network lies on another shore without a bridge.">
-      <defs>
-        <g id="land">
-          <path id="star" d="M379 352L410 357L434 425L361 423L348 395L249 427L254 458L196 502L176 433L198 411L137 327L109 341L50 300L109 259L137 273L198 189L176 167L196 98L254 142L249 173L348 205L361 177L434 175L410 243L379 248Z"/>
-          <path id="outwork" d="M452 236L538 300L452 364L436 338V262Z"/>
-          <path id="shore" d="M650 -40L628 60L652 150L618 232V368L640 420L700 452L2400 470V-40Z"/>
-          <path id="lan" d="M470 700L496 588L560 528L640 516L716 548L2400 560V700Z"/>
-        </g>
-      </defs>
-      <use href="#land" class="l l0" stroke-width="158.4"/><use href="#land" class="w" stroke-width="156"/>
-      <use href="#land" class="l l1" stroke-width="114.4"/><use href="#land" class="w" stroke-width="112"/>
-      <use href="#land" class="l l2" stroke-width="78.4"/><use href="#land" class="w" stroke-width="76"/>
-      <use href="#land" class="l l3" stroke-width="50.4"/><use href="#land" class="w" stroke-width="48"/>
-      <use href="#land" class="l l4" stroke-width="26.4"/><use href="#land" class="w" stroke-width="24"/>
-      <use href="#land" class="cast" transform="translate(7 10)"/>
-      <path class="land" d="M650 -40L628 60L652 150L618 232V368L640 420L700 452L2400 470V-40Z"/>
-      <path class="land" d="M470 700L496 588L560 528L640 516L716 548L2400 560V700Z"/>
-      <path class="wall" d="M379 352L410 357L434 425L361 423L348 395L249 427L254 458L196 502L176 433L198 411L137 327L109 341L50 300L109 259L137 273L198 189L176 167L196 98L254 142L249 173L348 205L361 177L434 175L410 243L379 248Z"/>
-      <path class="yard" d="M356 342L380 345L399 400L342 398L331 376L251 402L255 426L210 461L193 406L211 389L162 321L140 333L92 300L140 267L162 279L211 211L193 194L210 139L255 174L251 198L331 224L342 202L399 200L380 255L356 258Z"/>
-      <path class="wall" d="M452 236L538 300L452 364L436 338V262Z"/>
-      <path class="bridge" d="M350 284H442V316H350Z"/><path class="plank" d="M362 284V316M374 284V316M386 284V316M398 284V316M410 284V316M422 284V316M434 284V316"/>
-      <path class="bridge" d="M514 284H626V316H514Z"/><path class="plank" d="M526 284V316M538 284V316M550 284V316M562 284V316M574 284V316M586 284V316M598 284V316M610 284V316"/>
-      <text class="big on" x="188" y="310">Agent</text>
-      <text x="262" y="548" text-anchor="middle">microVM</text>
-      <text x="482" y="218" text-anchor="middle">Proxy</text>
-      <text class="on" x="692" y="142">Internet</text>
-      <text class="on" x="692" y="258">Anthropic</text>
-      <text class="on" x="692" y="308">npm</text>
-      <text class="on" x="692" y="358">GitHub</text>
-      <text class="on" x="590" y="598">Your network</text>
-      <path class="way" d="M288 292H664"/><path class="way" d="M652 281L665 292L652 303"/>
-      <path class="way no" d="M288 310H470"/><g class="stop"><circle cx="484" cy="310" r="15"/><path d="M478 304L490 316M490 304L478 316"/></g>
-      <path class="way no" d="M270 330L382 384"/><g class="stop"><circle cx="392" cy="389" r="15"/><path d="M386 383L398 395M398 383L386 395"/></g>
-    </svg>
+  <ol class="scenes">
+    <li><button type="button"><b>Start</b><span>The VM boots, and your repository goes in as a clone on a new branch.</span></button></li>
+    <li><button type="button"><b>Names</b><span>The resolver answers for names in the policy. It never forwards a query, so nothing leaks through DNS.</span></button></li>
+    <li><button type="button"><b>A request that reads</b><span>The proxy decrypts the request, checks host, method and path, and opens a connection of its own.</span></button></li>
+    <li><button type="button"><b>A request that writes</b><span>The registry is the same. The method is not, so the request ends here.</span></button></li>
+    <li><button type="button"><b>Your API key</b><span>The agent works with a placeholder. The proxy puts in the real key, only for the host it belongs to.</span></button></li>
+    <li><button type="button"><b>Your own network</b><span>There is no link from the VM to your network. The firewall inside refuses the rest and logs it.</span></button></li>
+    <li><button type="button"><b>The way back</b><span>The commits pass a quarantine and Git’s checks, and become a branch. The VM is gone.</span></button></li>
+  </ol>
+  <div class="stage">
+    <div class="machine"><b>Your machine</b></div>
+    <svg class="wires" aria-hidden="true"></svg>
+    <div class="box box-vm" data-box="vm"><b>microVM</b><small>The agent, on a clone of your repository</small><span class="dock"></span><span class="says"></span></div>
+    <div class="box box-proxy" data-box="proxy"><b>Proxy</b><small>Decrypts, checks, connects</small><div class="key" data-box="key"><b>API key</b><small>only in memory</small></div><ul class="checks"></ul><span class="dock"></span><span class="says"></span></div>
+    <div class="box box-dns" data-box="dns"><b>DNS resolver</b><small>Never forwards</small><span class="dock"></span><span class="says"></span></div>
+    <div class="box box-repo" data-box="repo"><b>Your repository</b><small>Outside of the VM</small><span class="dock"></span><span class="says"></span></div>
+    <div class="box box-log" data-box="log"><b>Session log</b><ol></ol></div>
+    <div class="box box-npm" data-box="npm"><b>registry.<wbr>npmjs.org</b><small>Internet</small><span class="dock"></span><span class="says"></span></div>
+    <div class="box box-model" data-box="model"><b>api.<wbr>anthropic.com</b><small>Internet</small><span class="dock"></span><span class="says"></span></div>
+    <div class="box box-lan" data-box="lan"><b>192.168.1.10</b><small>Your network</small><span class="says"></span></div>
+  </div>
+  <p class="aside"><button class="toggle" type="button">Pause</button> <span>Shown with the presets <code>npm</code> and <code>anthropic</code>, and everything else denied.</span></p>
 </section>
 
 <section class="band policy" id="policy">
-  <div class="head">
-    <div>
-      <h2>A policy says what may happen at a host, not only which host</h2>
-      <p>An allowed domain is also a way out for data: <code>npm publish</code> goes to the same registry as <code>npm install</code>. Moat’s presets know what reading looks like at each service. For everything else you write rules for host, method and path, and limit how much may be uploaded.</p>
-      <p>The policy is the file <code>moat.toml</code> in your repository. In a repository that is not yours, somebody else wrote it, so Moat shows what a new or changed one opens and asks before using it.</p>
-    </div>
-<pre tabindex="0"><code>[network]
-mode = "ask"          <i># or "deny", "allow"</i>
-presets = ["anthropic", "npm", "github-read"]
-
-[[network.rule]]
-host = "api.stripe.com"
-methods = ["GET"]
-path = "/v1/**"
-action = "allow"
-
-[network.upload]
-npm = "50 MB"</code></pre>
+  <div class="intro">
+    <h2>A policy says what may happen at a host, not only which host</h2>
+    <p>An allowed domain is also a way out for data: <code>npm publish</code> goes to the same registry as <code>npm install</code>. Moat’s presets know what reading looks like at each service. Change the policy and see what the agent could do.</p>
   </div>
+  <div class="lab" hidden>
+    <form>
+      <fieldset><legend>Everything that no rule covers</legend>
+        <div class="modes">
+          <label><input type="radio" name="mode" id="mode-deny" value="deny"><span>Deny</span></label>
+          <label><input type="radio" name="mode" id="mode-ask" value="ask" checked><span>Ask</span></label>
+          <label><input type="radio" name="mode" id="mode-allow" value="allow"><span>Allow</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Presets</legend>
+        <div class="chips">
+          <label><input type="checkbox" name="preset" id="p-npm" value="npm" checked><span>npm</span></label>
+          <label><input type="checkbox" name="preset" id="p-pypi" value="pypi"><span>pypi</span></label>
+          <label><input type="checkbox" name="preset" id="p-cargo" value="cargo"><span>cargo</span></label>
+          <label><input type="checkbox" name="preset" id="p-github" value="github-read" checked><span>github-read</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>A rule of your own</legend>
+        <div class="chips"><label><input type="checkbox" name="rule" id="rule"><span>GET docs.rs</span></label></div>
+      </fieldset>
+      <div class="toml"><b>moat.toml</b><pre class="file" tabindex="0"></pre></div>
+    </form>
+    <ul class="requests" aria-live="off"></ul>
+  </div>
+  <div class="two after">
+    <p>The file <code>moat.toml</code> is in your repository. In a repository that is not yours, somebody else wrote it, so Moat shows what a new or changed one opens and asks before using it.</p>
+    <p>Rules can name a path as well, and a limit for how much may be uploaded. When Moat asks, your answer counts only in its own menu behind Ctrl-Q, which the agent can neither open nor type into.</p>
+  </div>
+  <h3>The presets</h3>
   <table>
     <thead><tr><th scope="col">Preset</th><th scope="col">Passes</th><th scope="col">Refused</th></tr></thead>
     <tbody>
@@ -223,27 +228,32 @@ npm = "50 MB"</code></pre>
   </table>
 </section>
 
-<section class="band holds">
-  <h2>What stands between the agent and your machine</h2>
-  <dl>
-    <div><dt>No route out</dt><dd>The VM reaches the proxy and a DNS resolver, nothing else. The proxy refuses private and link-local addresses.</dd></div>
-    <div><dt>DNS that stays at home</dt><dd>The resolver answers only names the policy allows and never forwards a query.</dd></div>
-    <div><dt>No API keys in the VM</dt><dd>The agent sees placeholders. The proxy puts in the real key, only for the host it belongs to.</dd></div>
-    <div><dt>Nothing from the agent runs on the host</dt><dd>Its commits pass a quarantine and Git’s own checks. No hooks, no filters, no checkout.</dd></div>
-    <div><dt>No root for <code>moat</code></dt><dd>On Linux a small service makes the VMs and accepts only numbers and an open file. On macOS nothing has root.</dd></div>
-    <div><dt>A log before the request</dt><dd>A request is written down before it leaves. If that fails, it is refused.</dd></div>
-  </dl>
+<section class="band layers">
+  <div class="intro">
+    <h2>If one wall falls, the next one stands</h2>
+    <p>The agent counts as hostile. Each layer is built as if the one above it had already been broken.</p>
+  </div>
+  <div class="tower" aria-hidden="true"><div><i class="plate p0"></i><i class="plate p1"></i><i class="plate p2"></i><i class="plate p3"></i><i class="plate p4"></i><i class="plate p5"></i></div></div>
+  <ol class="names">
+    <li><button type="button"><b>The agent</b><span>A program in the VM. It may be hostile: a prompt injection in a README is enough.</span></button></li>
+    <li><button type="button"><b>A machine of its own</b><span>Its own Linux kernel, a read-only disk with the image, and a second disk that is gone with the VM.</span></button></li>
+    <li><button type="button"><b>Firecracker</b><span>A small hypervisor on KVM that allows itself only the system calls it needs.</span></button></li>
+    <li><button type="button"><b>The jail</b><span>A user ID for each VM, a chroot, its own process namespace, and limits for CPU and memory.</span></button></li>
+    <li><button type="button"><b>A network that ends</b><span>A namespace with a single interface. It has the proxy and the resolver, and no link to the host’s network.</span></button></li>
+    <li><button type="button"><b>Your machine</b><span>Moat runs as you, without root. Only a small service that makes the VMs has more rights.</span></button></li>
+  </ol>
+  <p class="aside">This is Linux. On macOS, Apple’s Virtualization framework takes the place of Firecracker, and the network ends in a process without rights. Some points are weaker there.</p>
 </section>
 
 <section class="band daily">
   <h2>Made for the terminal you already use</h2>
   <dl>
-    <div><dt>Leave and come back</dt><dd>Ctrl-Q and then <code>d</code>, or close the window: the agent goes on. <code>moat attach</code> shows it again.</dd></div>
-    <div><dt>Any agent, any image</dt><dd><code>moat run claude</code>, <code>codex</code>, <code>shell</code> or a program of yours, on Moat’s image or one you build from it.</dd></div>
-    <div><dt>API key or subscription</dt><dd>Moat keeps an API key outside of the VM. With a Claude or ChatGPT subscription you sign in inside.</dd></div>
-    <div><dt>A prepared VM</dt><dd>A script in <code>moat.toml</code> installs what the project needs before the agent starts.</dd></div>
-    <div><dt>Works in scripts</dt><dd>Without a terminal nobody is asked, and what no rule covers is denied.</dd></div>
-    <div><dt>Sessions in the browser</dt><dd><code>moat web</code>, an optional program, shows terminals, questions and logs on the same machine.</dd></div>
+    <div><dt><code>moat run codex</code></dt><dd><b>Any agent.</b> Claude Code, Codex, a shell or a program of yours, on Moat’s image or one you build from it.</dd></div>
+    <div><dt><code>moat attach</code></dt><dd><b>Leave and come back.</b> Ctrl-Q and then <code>d</code>, or close the window: the agent goes on.</dd></div>
+    <div><dt><code>moat log --denied</code></dt><dd><b>See what it tried.</b> A request is written down before it leaves. If that fails, it is refused.</dd></div>
+    <div><dt><code>moat run claude --subscription</code></dt><dd><b>Without an API key.</b> Sign in with your Claude or ChatGPT subscription, inside the VM.</dd></div>
+    <div><dt><code>moat run claude --setup dev.sh</code></dt><dd><b>A prepared VM.</b> Your script, or one in <code>moat.toml</code>, installs what the project needs before the agent starts.</dd></div>
+    <div><dt><code>moat web</code></dt><dd><b>Sessions in the browser.</b> Terminals, questions and logs on the same machine. Optional, and a program of its own.</dd></div>
   </dl>
 </section>
 
@@ -300,12 +310,17 @@ moat run claude</code></pre>
 </section>
 </main>
 
-<footer class="band">
-  <span>Moat is open source under Apache-2.0.</span>
-  <a href="https://github.com/moatvm/moat">Source</a>
-  <a href="https://github.com/moatvm/moat/releases">Releases</a>
-  <a href="https://github.com/moatvm/moat/blob/main/CHANGELOG.md">Changelog</a>
-  <a href="https://github.com/moatvm/moat/blob/main/SECURITY.md">Report a vulnerability</a>
+<footer>
+  <svg class="star" viewBox="-60 -10 640 620" aria-hidden="true"><defs><path id="star" d="M379 352L410 357L434 425L361 423L348 395L249 427L254 458L196 502L176 433L198 411L137 327L109 341L50 300L109 259L137 273L198 189L176 167L196 98L254 142L249 173L348 205L361 177L434 175L410 243L379 248Z"/></defs><use href="#star" class="l l0" stroke-width="186"/><use href="#star" class="w" stroke-width="184"/><use href="#star" class="l l1" stroke-width="142"/><use href="#star" class="w" stroke-width="140"/><use href="#star" class="l l2" stroke-width="102"/><use href="#star" class="w" stroke-width="100"/><use href="#star" class="l l3" stroke-width="68"/><use href="#star" class="w" stroke-width="66"/><use href="#star" class="l l4" stroke-width="40"/><use href="#star" class="w" stroke-width="38"/><use href="#star" class="l l5" stroke-width="18"/><use href="#star" class="w" stroke-width="16"/><use href="#star" class="wall"/><path class="yard" d="M356 342L380 345L399 400L342 398L331 376L251 402L255 426L210 461L193 406L211 389L162 321L140 333L92 300L140 267L162 279L211 211L193 194L210 139L255 174L251 198L331 224L342 202L399 200L380 255L356 258Z"/></svg>
+  <div class="band">
+    <p>Moat is open source under Apache-2.0.</p>
+    <nav aria-label="Project">
+      <a href="https://github.com/moatvm/moat">Source</a>
+      <a href="https://github.com/moatvm/moat/releases">Releases</a>
+      <a href="https://github.com/moatvm/moat/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/moatvm/moat/blob/main/SECURITY.md">Report a vulnerability</a>
+    </nav>
+  </div>
 </footer>
 </body>
 </html>

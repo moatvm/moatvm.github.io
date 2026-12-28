@@ -10,6 +10,9 @@ const end = frames.at(-1)[0];
 const lines = Array.from({ length: rows }, () => document.createElement('div'));
 screen.replaceChildren(...lines);
 
+// What Moat decides in the recording, and when. The water answers to it (water.js).
+const decisions = [[9, 'pass'], [18.5, 'stop'], [23.8, 'ask'], [25.4, 'stop'], [29.8, 'stop'], [53.4, 'pass']];
+
 let next = 0;      // the first frame that is not on the screen yet
 let time = 0;
 let last = 0;      // when the clock was read last, 0 while it stands
@@ -42,7 +45,11 @@ function show(to) {
 
 function tick(clock) {
   if (!last) return;
+  const before = time;
   show(time + Math.min(Math.max(clock - last, 0) / 1000, 0.25));
+  for (const [at, detail] of decisions) {
+    if (before < at && at <= time) document.dispatchEvent(new CustomEvent('moat:decision', { detail }));
+  }
   last = clock;
   if (time >= end) stop();
   else requestAnimationFrame(tick);
