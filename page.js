@@ -82,13 +82,12 @@ lab.hidden = false;
 // --- The layers. They take turns until somebody picks one.
 const layers = document.querySelector('.layers');
 const picks = [...layers.querySelectorAll('.names button')];
-const plates = [...layers.querySelectorAll('.plate')];
 let turn = 0;
 let timer = 0;
 function pick(index) {
   turn = index;
   picks.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
-  plates.forEach((plate, i) => plate.classList.toggle('on', i === index));
+  document.dispatchEvent(new CustomEvent('moat:layer', { detail: index }));
 }
 picks.forEach((button, index) => button.addEventListener('click', () => {
   clearInterval(timer);
@@ -97,7 +96,6 @@ picks.forEach((button, index) => button.addEventListener('click', () => {
 }));
 pick(0);
 new IntersectionObserver(([entry]) => {
-  layers.classList.toggle('open', entry.isIntersecting);
   if (timer === -1 || calm) return;
   clearInterval(timer);
   if (entry.isIntersecting) timer = setInterval(() => pick((turn + 1) % picks.length), 2600);

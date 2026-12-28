@@ -12,6 +12,7 @@
 <script type="module" src="demo.js"></script>
 <script type="module" src="sandbox.js"></script>
 <script type="module" src="page.js"></script>
+<script type="module" src="scene.js"></script>
 <meta property="og:title" content="Moat: coding agents in a microVM">
 <meta property="og:description" content="Run Claude Code, Codex or your own agent with egress you control.">
 <meta property="og:type" content="website">
@@ -39,6 +40,7 @@
     </div>
   </div>
   <section class="demo" aria-label="A recorded session">
+    <div class="art" aria-hidden="true"></div>
     <p class="verdict" aria-hidden="true"><b>Moat</b><code>moat run shell</code><span>mode ask, presets npm and github-read</span></p>
     <div class="term">
       <pre class="screen" aria-hidden="true">$ moat run shell --policy npm,github-read</pre>
@@ -232,7 +234,7 @@ $</code></pre>
     <h2>If one wall falls, the next one stands</h2>
     <p>The agent counts as hostile. Each layer is built as if the one above it had already been broken.</p>
   </div>
-  <div class="tower" aria-hidden="true"><div><i class="plate p0"></i><i class="plate p1"></i><i class="plate p2"></i><i class="plate p3"></i><i class="plate p4"></i><i class="plate p5"></i></div></div>
+  <div class="tower" aria-hidden="true"></div>
   <ol class="names">
     <li><button type="button"><b>The agent</b><span>A program in the VM. It may be hostile: a prompt injection in a README is enough.</span></button></li>
     <li><button type="button"><b>A machine of its own</b><span>Its own Linux kernel, a read-only disk with the image, and a second disk that is gone with the VM.</span></button></li>

@@ -16,9 +16,16 @@ python3 -m http.server --bind 127.0.0.1 8000      # then open http://127.0.0.1:8
 | `demo.js` | plays the recorded session in the terminal; above it stands what Moat decided last, and a light runs around the frame |
 | `sandbox.js` | the seven scenes that show how the sandbox works |
 | `page.js` | the policy to try out, the layers, the copy buttons |
+| `scene.js` | the fort above the terminal and among the layers, and what happens to a request there; it follows the decisions in the recording |
+| `castle.js` | the fort as a solid model: walls in the shape of the logo, the gate, the trapdoor, the drawbridge, the agent in its box |
+| `pixels.js` | draws such models in large pixels on a canvas, without WebGL |
 
-Without JavaScript the text and the transcript stay, and with reduced motion nothing moves by itself. Text in the
-graphics has at least 13 pixels and a contrast of 4.5 to 1: keep it so.
+Without JavaScript the text and the transcript stay. With reduced motion nothing moves by itself, and a button above the
+terminal stops the fort. Text in the graphics has at least 13 pixels and a contrast of 4.5 to 1: keep it so.
+
+The size of a pixel in the fort depends on the screen: finer on a small one, and larger again if the device is too slow
+to draw them. `og.jpg`, the picture that other sites show with a link, is a screenshot of the first screen at 1200 by 630,
+without the menu and the buttons.
 
 ## The session in the terminal
 

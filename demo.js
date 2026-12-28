@@ -53,7 +53,10 @@ function decide(playing) {
   [...verdict.children].forEach((part, i) => { part.textContent = texts[i]; });
   box.classList.remove('news');
   void box.offsetWidth;  // the same animation again needs a new start
-  if (kind && playing) box.classList.add('news');
+  if (kind && playing) {
+    box.classList.add('news');
+    document.dispatchEvent(new CustomEvent('moat:decision', { detail: kind }));
+  }
 }
 
 function show(to, playing = false) {
